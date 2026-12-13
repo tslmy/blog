@@ -31,6 +31,13 @@ const widgets = {
   vq2d: () => import('./widgets/vq2d.js'),
   vq3d: () => import('./widgets/vq3d.js'),
   vqcost: () => import('./widgets/vqcost.js'),
+  awq: () => import('./widgets/awq.js'),
+  smooth: () => import('./widgets/smooth.js'),
+  hqq: () => import('./widgets/hqq.js'),
+  fp4: () => import('./widgets/fp4.js'),
+  trellis: () => import('./widgets/trellis.js'),
+  kvsize: () => import('./widgets/kvsize.js'),
+  kivi: () => import('./widgets/kivi.js'),
 };
 
 document.querySelectorAll('figure.widget[data-widget]').forEach((fig) => {

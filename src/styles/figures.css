@@ -133,3 +133,4 @@
 .sx-vq { color: var(--text); }
 .sx-vq3 { touch-action: none; cursor: grab; }
 .sx-vq3:active { cursor: grabbing; }
+.sx-awq .axl, .sx-trellis .axl { font-style: italic; fill: var(--text); }
