@@ -28,6 +28,9 @@ const widgets = {
   rot3dg: () => import('./widgets/rot3dg.js'),
   sizecalc: () => import('./widgets/sizecalc.js'),
   spread: () => import('./widgets/spread.js'),
+  vq2d: () => import('./widgets/vq2d.js'),
+  vq3d: () => import('./widgets/vq3d.js'),
+  vqcost: () => import('./widgets/vqcost.js'),
 };
 
 document.querySelectorAll('figure.widget[data-widget]').forEach((fig) => {
