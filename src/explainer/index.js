@@ -8,15 +8,20 @@ import { mountXref } from './core/xref.js';
 setKatex(katex);
 
 const widgets = {
+  callsplit: () => import('./widgets/callsplit.js'),
   codebooks: () => import('./widgets/codebooks.js'),
+  compatstack: () => import('./widgets/compatstack.js'),
   cq: () => import('./widgets/cq.js'),
   floatbits: () => import('./widgets/floatbits.js'),
   fwht: () => import('./widgets/fwht.js'),
+  gfxpath: () => import('./widgets/gfxpath.js'),
+  inproc: () => import('./widgets/inproc.js'),
   grids: () => import('./widgets/grids.js'),
   grouping: () => import('./widgets/grouping.js'),
   groupingrot: () => import('./widgets/groupingrot.js'),
   hadamard: () => import('./widgets/hadamard.js'),
   hist: () => import('./widgets/hist.js'),
+  libcall: () => import('./widgets/libcall.js'),
   lloyd: () => import('./widgets/lloyd.js'),
   minifloat: () => import('./widgets/minifloat.js'),
   outlierloss: () => import('./widgets/outlierloss.js'),
@@ -46,6 +51,7 @@ const widgets = {
   rotboxes: () => import('./widgets/rotboxes.js'),
   vqmethods: () => import('./widgets/vqmethods.js'),
   trellisdiag: () => import('./widgets/trellisdiag.js'),
+  whichlayer: () => import('./widgets/whichlayer.js'),
 };
 
 document.querySelectorAll('figure.widget[data-widget]').forEach((fig) => {

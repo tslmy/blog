@@ -156,3 +156,88 @@
 @keyframes fi-in { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(var(--dx), var(--dy)); } }
 @keyframes fi-slide { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(2px); } }
 @media (prefers-reduced-motion: reduce) { .fam-icon * { animation: none !important; } }
+/* Compatibility layers: the stack builder, calls vs instructions, library calls, and the log sorter (.sx-cl) */
+.sx-cl { --cl-chip: var(--sx-red); --cl-os: var(--sx-blue); --cl-size: var(--sx-gold); --cl-gfx: var(--sx-purple); --cl-lib: var(--sx-green); }
+.sx-cl-stack { display: grid; gap: 4px; margin: .4rem 0; }
+.sx-cl-layer { display: flex; align-items: center; gap: .8rem; padding: .45rem .7rem; border-radius: 6px; border-left: 5px solid var(--muted);
+  background: color-mix(in srgb, var(--muted) 10%, var(--bg)); }
+.sx-cl-txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.sx-cl-txt b { display: block; }
+.sx-cl-txt span { display: block; color: var(--muted); font-size: .85rem; }
+.sx-cl-layer em { font-style: normal; font-size: .78rem; font-weight: bold; white-space: nowrap; color: var(--muted); }
+.sx-cl-layer.g-app { border-left-color: var(--text); }
+.sx-cl-layer.g-chip { border-left-color: var(--cl-chip); background: color-mix(in srgb, var(--cl-chip) 12%, var(--bg)); } .sx-cl-layer.g-chip em { color: var(--cl-chip); }
+.sx-cl-layer.g-os { border-left-color: var(--cl-os); background: color-mix(in srgb, var(--cl-os) 12%, var(--bg)); } .sx-cl-layer.g-os em { color: var(--cl-os); }
+.sx-cl-layer.g-size { border-left-color: var(--cl-size); background: color-mix(in srgb, var(--cl-size) 14%, var(--bg)); } .sx-cl-layer.g-size em { color: var(--cl-size); }
+.sx-cl-layer.g-gfx { border-left-color: var(--cl-gfx); background: color-mix(in srgb, var(--cl-gfx) 10%, var(--bg)); } .sx-cl-layer.g-gfx em { color: var(--cl-gfx); }
+.sx-cl-layer.g-lib { border-left-color: var(--cl-lib); background: color-mix(in srgb, var(--cl-lib) 10%, var(--bg)); } .sx-cl-layer.g-lib em { color: var(--cl-lib); }
+.sx-cl-layer:is(.g-host, .g-cpu) { background: transparent; border: 1px dashed var(--sx-rule); border-left-width: 5px; }
+.sx-cl svg rect { stroke-width: 1.5; fill: var(--bg); stroke: var(--muted); }
+.sx-cl svg rect.proc { fill: none; stroke-dasharray: 5 4; }
+.sx-cl svg rect.chip { stroke: var(--cl-chip); fill: color-mix(in srgb, var(--cl-chip) 12%, var(--bg)); }
+.sx-cl svg rect.os { stroke: var(--cl-os); fill: color-mix(in srgb, var(--cl-os) 12%, var(--bg)); }
+.sx-cl svg rect.size { stroke: var(--cl-size); fill: color-mix(in srgb, var(--cl-size) 14%, var(--bg)); }
+.sx-cl svg rect.lib { stroke: var(--cl-lib); fill: color-mix(in srgb, var(--cl-lib) 12%, var(--bg)); }
+.sx-cl svg rect.cpu { stroke: var(--text); }
+.sx-cl svg .rowname { font: bold 12.5px var(--sx-sans); }
+.sx-cl svg line.call { stroke: var(--muted); stroke-width: 2; }
+.sx-cl svg line.ins { stroke: var(--cl-chip); stroke-width: 2; }
+.sx-cl svg .callh { fill: var(--muted); }
+.sx-cl svg .insh { fill: var(--cl-chip); }
+.sx-cl svg.sx-cl-flow { display: block; width: 100%; height: auto; margin: .3rem 0 .8rem; }
+.sx-cl-flow text { font: 12px var(--sx-sans); fill: var(--muted); text-anchor: middle; }
+.sx-cl-flow text.hd { font-weight: bold; font-size: 11.5px; letter-spacing: .03em; }
+.sx-cl-flow text.hd.g-size { fill: var(--cl-size); } .sx-cl-flow text.hd.g-os { fill: var(--cl-os); } .sx-cl-flow text.hd.g-chip { fill: var(--cl-chip); }
+.sx-cl-flow text.end { cursor: pointer; } .sx-cl-flow text.pr { text-anchor: end; } .sx-cl-flow text.mc { text-anchor: start; }
+.sx-cl-flow text.end.on { fill: var(--text); font-weight: bold; }
+.sx-cl-flow circle { fill: var(--muted); }
+.sx-cl-flow path.fl { fill: none; stroke: var(--sx-rule); stroke-width: 1.4; }
+.sx-cl-flow path.fl.on { stroke: var(--accent); stroke-width: 3.5; }
+.sx-cl svg.sx-cl-flow .nd rect { stroke: var(--sx-rule); fill: var(--bg); stroke-width: 1.2; }
+.sx-cl svg.sx-cl-flow .nd.on.g-size rect { stroke: var(--cl-size); fill: color-mix(in srgb, var(--cl-size) 14%, var(--bg)); stroke-width: 2; }
+.sx-cl svg.sx-cl-flow .nd.on.g-os rect { stroke: var(--cl-os); fill: color-mix(in srgb, var(--cl-os) 12%, var(--bg)); stroke-width: 2; }
+.sx-cl svg.sx-cl-flow .nd.on.g-chip rect { stroke: var(--cl-chip); fill: color-mix(in srgb, var(--cl-chip) 12%, var(--bg)); stroke-width: 2; }
+.sx-cl-flow .nd.on text { fill: var(--text); font-weight: bold; }
+.sx-cl-flow text.hd.g-gfx { fill: var(--cl-gfx); }
+.sx-cl-flow path.ic { fill: var(--muted); }
+.sx-cl-flow .nd.on path.ic { fill: var(--text); }
+.sx-cl-flow image.ic { opacity: .75; }
+.sx-cl-flow .nd.on image.ic { opacity: 1; }
+.sx-cl svg.sx-cl-flow .nd.on.g-gfx rect { stroke: var(--cl-gfx); fill: color-mix(in srgb, var(--cl-gfx) 10%, var(--bg)); stroke-width: 2; }
+.sx-cl-q { margin: 0 0 1rem; }
+.sx-cl-q pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 .4rem; padding: .5rem .6rem; background: var(--bg); border-radius: 6px; }
+.explainer figure.widget .sx-cl-btns button.ok { border-color: var(--sx-green); color: var(--sx-green); font-weight: bold; }
+.explainer figure.widget .sx-cl-btns button.no { border-color: var(--sx-red); color: var(--sx-red); }
+
+/* Small project logos next to names (compatibility-layers post) */
+.prose .lg { display: inline-block; width: 1.05em; height: 1.05em; vertical-align: -0.17em; margin: 0 0.3em 0 0; }
+.prose span.lg { background: currentColor; opacity: 0.85; -webkit-mask: var(--u) center / contain no-repeat; mask: var(--u) center / contain no-repeat; }
+.prose img.lg { display: inline-block; max-width: none; margin: 0 0.3em 0 0; border-radius: 3px; }
+.lg-wine { --u: url(/logos/wine.svg); }
+.lg-app { --u: url(/logos/app.svg); }
+.lg-vulkan { --u: url(/logos/vulkan.svg); }
+.lg-opengl { --u: url(/logos/opengl.svg); }
+.lg-qemu { --u: url(/logos/qemu.svg); }
+.lg-fedora { --u: url(/logos/fedora.svg); }
+.lg-debian { --u: url(/logos/debian.svg); }
+.lg-asahilinux { --u: url(/logos/asahilinux.svg); }
+.lg-steam { --u: url(/logos/steam.svg); }
+.lg-raspberrypi { --u: url(/logos/raspberrypi.svg); }
+.lg-wayland { --u: url(/logos/wayland.svg); }
+.lg-apple { --u: url(/logos/apple.svg); }
+.lg-snapdragon { --u: url(/logos/snapdragon.svg); }
+.lg-android { --u: url(/logos/android.svg); }
+.sx-cl-ip .tag { font: bold 10.5px var(--sx-sans); } .sx-cl-ip .tag.tx { fill: var(--cl-chip); } .sx-cl-ip .tag.tn { fill: var(--cl-os); }
+.sx-cl-ip line.cross { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 3; } .sx-cl-ip circle.cross { fill: var(--accent); }
+.sx-cl-ip text.crosst { fill: var(--accent); font: bold 11px var(--sx-sans); }
+.sx-cl-ip path.ic, [data-widget="callsplit"] path.ic { fill: var(--text); }
+/* The Thor table in the compatibility-layer post: the rows that close a gap take that gap's colour */
+.explainer tr:has(.gap) td:first-child { border-left: 5px solid var(--g); }
+.explainer tr:has(.gap) { --g: var(--muted); background: color-mix(in srgb, var(--g) 12%, transparent); }
+.explainer tr:has(.gap.g-chip) { --g: var(--sx-red); } .explainer tr:has(.gap.g-os) { --g: var(--sx-blue); } .explainer tr:has(.gap.g-size) { --g: var(--sx-gold); }
+.explainer .gap { font-weight: bold; color: var(--g); }
+/* A photo with its caption: the caption is smaller, centred, and exactly as wide as the photo */
+.explainer figure.photo { margin: 1.4rem 0; }
+.explainer figure.photo img { display: block; width: 100%; height: auto; border-radius: 6px; }
+.explainer figure.photo figcaption { margin-top: .45rem; font-size: .85rem; line-height: 1.4; text-align: center; color: var(--muted); }
+.sx-cl svg tspan.cd { font-family: var(--sx-mono); font-size: .95em; }
