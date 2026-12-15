@@ -25,13 +25,13 @@ The figures are live: move the sliders, press the buttons, drag the 3D view. Eve
 A model is not rounded all at once. Methods like GPTQ go one layer at a time: run a few hundred sample inputs (the *calibration data*) through the model, collect what reaches the layer, and round that layer's weights so that its outputs on those inputs change as little as possible. Then move on. In common implementations, the inputs for the next layer come out of the layers already rounded, so each layer is fitted to the errors of the ones before it and can make up for some of them.[^gptq]
 
 <figure class="widget wide" id="pipeline" data-widget="pipeline">
-  <figcaption><strong>Rounding a model one layer at a time.</strong> Four layers and a stack of sample inputs. Step through: each layer is rounded against what reaches it, and what reaches it has passed through the layers rounded before.</figcaption>
+  <figcaption><strong>Rounding a model one layer at a time.</strong> Three layers and a stack of sample inputs. Step through: the inputs of each layer are intercepted and used to round that layer, and what reaches it has passed through the layers rounded before. The circle zooms into a few of the layer's weights.</figcaption>
   <div class="sx-controls">
     <button data-act="prev">back</button>
     <button data-act="next">next</button>
     <button data-act="play" aria-pressed="false">play</button>
   </div>
-  <svg class="sx-pipe" viewBox="0 0 640 250" role="img" aria-label="Four layers of a model, rounded one after another, with sample inputs flowing through them"></svg>
+  <svg class="sx-pipe" viewBox="0 0 640 322" role="img" aria-label="Three layers of a model with sample inputs flowing through them; the inputs of each layer are intercepted and used to round that layer, one layer after another"></svg>
   <p class="sx-note sx-readout" aria-live="polite">&nbsp;</p>
 </figure>
 
