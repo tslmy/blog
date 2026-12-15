@@ -40,7 +40,7 @@ export default (fig) => {
       for (let i = 0; i < N; i++) { const g = Array.from({ length: G }, () => gauss(r) * SD); if (sw.outlier) g[0] = 6 * SD * (r() < .5 ? -1 : 1); const f = fit(g, b); t[0] += f.rms(f.z0) ** 2; t[1] += f.rms(f.z) ** 2; t[2] += f.rms(f.slide) ** 2; }
       return t.map((v) => Math.sqrt(v / N) / SD); })());
     return [`${b}`, ...a.map((v, i) => `${(v * 100).toFixed(1)}%${i ? ` (${((1 - v / a[0]) * 100).toFixed(1)}% less)` : ''}`)];
-  })], { rowHeaders: true });
+  })], { rowHeaders: true, heat: 'rows' });
   const make = () => { const r = rng(seed()); W = Array.from({ length: G }, () => gauss(r) * SD); if (sw.outlier) W[0] = 6 * SD; };
   const draw = () => {
     const b = ctl.b, f = fit(W, b), kids = [], R = Math.max(...W.map(Math.abs)) / SD * 1.1, X = (v) => 330 + v / SD / R * 280;

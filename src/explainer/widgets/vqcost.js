@@ -28,8 +28,9 @@ export default (fig) => {
     });
     kids.push(svgLine(190, 270, 190 + 330, 270, 'ax'), svgText(190, 286, 'rounding error, as a share of the weights\' size, on fresh groups'));
     svg.replaceChildren(...kids);
-    fillTable(tab, [['Group size', 'Codebook points', 'Codebook in 16-bit numbers', 'Distances to check per group'],
-      ...[1, 2, 3, 4, 8].map((d) => { const K = 2 ** (BITS * d); return [`${d} weight${d > 1 ? 's' : ''}`, fmt(K), bytes(K * d * 2), fmt(K)]; })]);
+    const ms = (v) => (v == null ? '…' : v >= 60000 ? `${(v / 60000).toFixed(0)} min` : v >= 1000 ? `${(v / 1000).toFixed(1)} s` : `${Math.max(1, Math.round(v))} ms`);
+    fillTable(tab, [['Group size', 'Codebook points', 'Codebook in 16-bit numbers', 'Distances to check per group', 'Time to fit the codebook here'],
+      ...[1, 2, 3, 4, 8].map((d, i) => { const K = 2 ** (BITS * d); return [`${d} weight${d > 1 ? 's' : ''}`, { text: fmt(K), v: Math.log2(K) }, { text: bytes(K * d * 2), v: Math.log2(K * d * 2) }, { text: fmt(K), v: Math.log2(K) }, d === 8 ? (res[3] ? { text: `about ${ms(res[3].ms * 512)} (estimated, not run)`, v: Math.log10(Math.max(1, res[3].ms * 512)) } : { text: '…' }) : { text: ms(res[i]?.ms), v: res[i] ? Math.log10(Math.max(1, res[i].ms)) : null }]; })], { heat: true });
     const last = res[res.length - 1];
     if (last) note.textContent = `${sw.corr ? 'Weights that move together' : 'Independent weights'}: at the same 2 bits per weight, a group of 4 rounds with ${(last.book * 100).toFixed(1)}% error against ${(last.grid * 100).toFixed(1)}% one weight at a time, and its codebook has ${fmt(2 ** (BITS * 4))} points. Each group of 4 picks one of them, so finding the nearest takes ${fmt(2 ** (BITS * 4))} distances, and reading it back takes one look-up.`;
   };
@@ -39,7 +40,8 @@ export default (fig) => {
     const step = (i) => {
       if (me !== job || i >= SIZES.length) return;
       const d = SIZES[i], r = rng(seed() + 1000 * d), fit = groups(r, d, rho), test = groups(r, d, rho), K = 2 ** (BITS * d);
-      res[i] = { grid: usage(gridPoints(axisLevels(fit, 2 ** BITS)), test).err, book: usage(kmeans(fit, K, { steps: 25 }), test).err };
+      const t0 = performance.now(), book = kmeans(fit, K, { steps: 25 }), t1 = performance.now();
+      res[i] = { grid: usage(gridPoints(axisLevels(fit, 2 ** BITS)), test).err, book: usage(book, test).err, ms: t1 - t0 };
       draw(res);
       setTimeout(() => step(i + 1), 0);                // one group size at a time, so the page stays responsive while the largest one fits
     };

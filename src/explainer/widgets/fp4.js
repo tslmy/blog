@@ -30,7 +30,7 @@ export default (fig) => {
     for (let i = 0; i < N; i++) { const bl = block(r, outlier), p = bl.reduce((a, x) => a + x * x, 0); FORMATS.forEach((f, k) => { acc[k][0] += f.run(bl).q.reduce((a, x, j) => a + (x - bl[j]) ** 2, 0); acc[k][1] += p; }); }
     return acc.map(([e, p]) => Math.sqrt(e / p)); });
   fillTable(tab, [['Format', 'Scale stored as', 'Bits per weight', 'Error, plain blocks', 'Error, one weight 4× larger'],
-    ...FORMATS.map((f, k) => [f.name, f.scale, f.bits.toFixed(2), `${(avg[0][k] * 100).toFixed(1)}%`, `${(avg[1][k] * 100).toFixed(1)}%`])], { rowHeaders: true });
+    ...FORMATS.map((f, k) => [f.name, f.scale, f.bits.toFixed(2), `${(avg[0][k] * 100).toFixed(1)}%`, `${(avg[1][k] * 100).toFixed(1)}%`])], { rowHeaders: true, heat: true });
   const seed = reseedable(fig, 12, () => { make(); draw(); });
   const sw = switches(fig, () => { make(); draw(); });
   const make = () => { b = block(rng(seed()), sw.outlier); };

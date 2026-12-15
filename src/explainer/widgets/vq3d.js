@@ -53,8 +53,9 @@ export default (fig) => {
     });
     marks.sort((a, b) => b.d - a.d).forEach((m) => kids.push(m.node));
     svg.replaceChildren(...kids);
-    const row = (m, name) => { const s = quant(m).u; return [m === mode ? `▸ ${name}` : name, `${s.barely} of 64`, (s.err * 100).toFixed(1) + '%']; };
-    fillTable(tab, [['Rounding', 'Points barely used', 'Rounding error'], row('grid', 'One weight at a time'), row('book', 'All three at once')]);
+    const row = (m, name) => { const s = quant(m).u; return [name, `${s.barely} of 64`, (s.err * 100).toFixed(1) + '%']; };
+    fillTable(tab, [['Rounding', 'Points barely used', 'Rounding error'], row('grid', 'One weight at a time'), row('book', 'All three at once')], { heat: true });
+    tab.querySelectorAll('tr')[mode === 'grid' ? 1 : 2]?.classList.add('cur');
     note.textContent = `${mode === 'grid' ? 'One weight at a time' : 'All three at once'}: 64 points for ${N} groups of three weights, 6 bits per group, 2 per weight. ${o.u.barely} of the 64 points get under a quarter of a fair share of groups (hollow). The rounding error is ${(o.u.err * 100).toFixed(1)}% of the weights' size.`;
   };
   const rebuild = () => {

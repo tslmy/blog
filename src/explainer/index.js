@@ -38,6 +38,14 @@ const widgets = {
   trellis: () => import('./widgets/trellis.js'),
   kvsize: () => import('./widgets/kvsize.js'),
   kivi: () => import('./widgets/kivi.js'),
+  pipeline: () => import('./widgets/pipeline.js'),
+  conv: () => import('./widgets/conv.js'),
+  ruler: () => import('./widgets/ruler.js'),
+  matscale: () => import('./widgets/matscale.js'),
+  scalers: () => import('./widgets/scalers.js'),
+  rotboxes: () => import('./widgets/rotboxes.js'),
+  vqmethods: () => import('./widgets/vqmethods.js'),
+  trellisdiag: () => import('./widgets/trellisdiag.js'),
 };
 
 document.querySelectorAll('figure.widget[data-widget]').forEach((fig) => {

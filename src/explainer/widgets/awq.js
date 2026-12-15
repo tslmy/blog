@@ -3,25 +3,27 @@ import { $, sv, svgLine, svgText } from '../core/dom.js';
 import { gauss, rng } from '../core/random.js';
 import { hAxis } from '../core/axis.js';
 
-// AWQ's trick on one group of 64 weights rounded to 3 bits with one shared step (largest size / 3). The first weight meets an
-// input 10 times larger than the others', so its rounding error counts 100 times as much in the layer's output. Scaling that
-// weight up by s before rounding, and its input down by s, divides its rounding error by s, but a large s also stretches the
-// group's step for every other weight. The curve averages 2000 random groups; the strip shows one.
-const G = 64, BITS = 3, LV = 2 ** (BITS - 1) - 1, IN2 = 100, N = 2000, SS = Array.from({ length: 29 }, (_, i) => 1 + i * .25);
+// AWQ's trick on one group of 32 weights rounded to 3 bits with one shared step (largest size / 3). Each weight meets an input
+// of its own average size (about 1, drawn as the dot's size), and its rounding error counts in the layer's output times that
+// size. The first weight's input is 10, so its error counts about 100 times as much. Scaling that weight up by s before
+// rounding, and its input down by s, divides its rounding error by s, but a large s also stretches the group's step for every
+// other weight. The curve averages 2000 random groups; the strip shows one.
+const G = 32, BITS = 3, LV = 2 ** (BITS - 1) - 1, BIG = 10, N = 2000, SS = Array.from({ length: 29 }, (_, i) => 1 + i * .25);
+const inputs = (r) => Array.from({ length: G }, (_, j) => (j ? Math.exp(.35 * gauss(r)) : BIG));
 const roundGroup = (w) => { const m = Math.max(...w.map(Math.abs)), st = m / LV; return { st, q: w.map((x) => Math.round(x / st) * st) }; };
-const errors = (w, s) => {                             // [the salient weight's part, the rest] of the output's squared error
+const errors = (w, a, s) => {                          // [the salient weight's part, the rest] of the output's squared error
   const ws = w.slice(); ws[0] *= s;
   const { st, q } = roundGroup(ws); q[0] /= s;
-  let rest = 0; for (let j = 1; j < G; j++) rest += (w[j] - q[j]) ** 2;
-  return { sal: (w[0] - q[0]) ** 2 * IN2, rest, st, q };
+  let rest = 0; for (let j = 1; j < G; j++) rest += ((w[j] - q[j]) * a[j]) ** 2;
+  return { sal: ((w[0] - q[0]) * a[0]) ** 2, rest, st, q };
 };
 
 export default (fig) => {
   const svg = $(fig, 'svg'), note = $(fig, '.sx-readout');
-  let w = [];
+  let w = [], a = [];
   const curve = (() => {                               // average over many groups, as a share of the error with no scaling
     const r = rng(11), acc = SS.map(() => ({ sal: 0, rest: 0 }));
-    for (let i = 0; i < N; i++) { const g = Array.from({ length: G }, () => gauss(r)); SS.forEach((s, k) => { const e = errors(g, s); acc[k].sal += e.sal; acc[k].rest += e.rest; }); }
+    for (let i = 0; i < N; i++) { const g = Array.from({ length: G }, () => gauss(r)), ai = inputs(r); SS.forEach((s, k) => { const e = errors(g, ai, s); acc[k].sal += e.sal; acc[k].rest += e.rest; }); }
     const base = acc[0].sal + acc[0].rest;
     return acc.map((a) => ({ sal: a.sal / base, rest: a.rest / base }));
   })();
@@ -30,18 +32,20 @@ export default (fig) => {
   const make = () => {                                 // redraw until the first weight sits inside the group, not at its edge
     const r = rng(seed());
     do w = Array.from({ length: G }, () => gauss(r)); while (Math.abs(w[0]) < .3 || Math.abs(w[0]) > .5 * Math.max(...w.map(Math.abs)));
+    a = inputs(r);
   };
+  const rad = (x) => 1.6 + 1.5 * Math.sqrt(x);         // a dot's radius grows with its input's average size
 
   const draw = () => {
-    const s = ctl.s / 100, e = errors(w, s), e1 = errors(w, 1), kids = [];
+    const s = ctl.s / 100, e = errors(w, a, s), e1 = errors(w, a, 1), kids = [];
     // The strip: the group's weights on the grid of levels they round to, with the salient one scaled by s.
     const R = Math.max(...w.map(Math.abs), Math.abs(w[0]) * s) * 1.08, X = (v) => 320 + v / R * 290;
-    kids.push(svgText(10, 18, `One group, rounded to 3 bits (${2 * LV + 1} levels), with the first weight scaled by s = ${s.toFixed(2)}`, 'start', 'lbl rowname'));
-    for (let k = -LV; k <= LV; k++) kids.push(svgLine(X(k * e.st), 34, X(k * e.st), 86, '', 'stroke:var(--sx-gold);stroke-width:1.5;opacity:.6'));
-    w.slice(1).forEach((x, i) => kids.push(sv('circle', { cx: X(x), cy: 50 + (i % 5) * 7, r: 2.6 }, 'fill:var(--sx-blue);opacity:.55')));
+    kids.push(svgText(10, 18, `One group of ${G}, rounded to 3 bits (${2 * LV + 1} levels); a dot's size is its input's size; red is scaled by s = ${s.toFixed(2)}`, 'start', 'lbl rowname'));
+    for (let k = -LV; k <= LV; k++) kids.push(svgLine(X(k * e.st), 30, X(k * e.st), 92, '', 'stroke:var(--sx-gold);stroke-width:1.5;opacity:.6'));
+    w.slice(1).forEach((x, i) => kids.push(sv('circle', { cx: X(x), cy: 40 + (i % 4) * 10, r: rad(a[i + 1]) }, 'fill:var(--sx-blue);opacity:.5')));
     const ws = w[0] * s, wq = Math.round(ws / e.st) * e.st;
-    kids.push(sv('circle', { cx: X(ws), cy: 80, r: 5 }, 'fill:var(--sx-red)'), svgLine(X(ws), 80, X(wq), 80, '', 'stroke:var(--sx-red);stroke-width:2'),
-      svgText(X(ws), 102, `s × first weight = ${ws.toFixed(2)}, rounds to ${wq.toFixed(2)}`, X(ws) > 400 ? 'end' : X(ws) < 240 ? 'start' : 'middle', 'lbl val'));
+    kids.push(svgLine(X(ws), 82, X(wq), 82, '', 'stroke:var(--sx-red);stroke-width:2'), sv('circle', { cx: X(ws), cy: 82, r: rad(BIG) }, 'fill:var(--sx-red);opacity:.85'),
+      svgText(X(ws), 108, `s × first weight = ${ws.toFixed(2)}, rounds to ${wq.toFixed(2)}`, X(ws) > 400 ? 'end' : X(ws) < 240 ? 'start' : 'middle', 'lbl val'));
     // The curve: the output's rounding error, averaged over many groups, against s.
     const x0 = 70, x1 = 600, yb = 300, top = Math.max(...curve.map((c) => c.sal + c.rest)) * 1.05, XS = (v) => x0 + (v - 1) / 7 * (x1 - x0), YS = (v) => yb - v / top * 160;
     kids.push(svgText(10, 128, 'Error in the layer\'s output, averaged over 2,000 groups (100% = no scaling)', 'start', 'lbl rowname'));
@@ -52,12 +56,12 @@ export default (fig) => {
     kids.push(path((c) => c.sal + c.rest, 'var(--text)'), path((c) => c.sal, 'var(--sx-red)', 1), path((c) => c.rest, 'var(--sx-blue)', 1));
     kids.push(svgText(XS(7.9), YS(curve[curve.length - 1].sal + curve[curve.length - 1].rest) - 6, 'total', 'end', 'lbl val'),
       svgText(XS(1.3), YS(curve[1].sal) - 6, 'from the first weight', 'start', 'lbl', 'fill:var(--sx-red)'),
-      svgText(XS(7.9), YS(curve[curve.length - 1].rest) + 14, 'from the other 63', 'end', 'lbl', 'fill:var(--sx-blue)'));
+      svgText(XS(7.9), YS(curve[curve.length - 1].rest) + 14, `from the other ${G - 1}`, 'end', 'lbl', 'fill:var(--sx-blue)'));
     kids.push(svgLine(XS(s), yb, XS(s), YS(top), 'cur'));
     svg.replaceChildren(...kids);
     const k = SS.findIndex((v) => v >= s - 1e-9), c = curve[k], best = curve.reduce((b, x, i) => (x.sal + x.rest < curve[b].sal + curve[b].rest ? i : b), 0);
     const pct = (v) => `${(v * 100).toFixed(0)}%`;
-    note.textContent = `s = ${s.toFixed(2)}: on average the output's rounding error is ${pct(c.sal + c.rest)} of what it is with no scaling (${pct(c.sal)} from the first weight, ${pct(c.rest)} from the other 63). The lowest is ${pct(curve[best].sal + curve[best].rest)}, at s = ${SS[best].toFixed(2)}. In this group, the first weight is ${w[0].toFixed(2)}; times its input of 10, its rounding error moves the output by ${Math.sqrt(e.sal).toFixed(2)}${s > 1 ? ` (${Math.sqrt(e1.sal).toFixed(2)} with no scaling)` : ''}, and the step for every weight is ${e.st.toFixed(2)}${e.st > e1.st + 1e-9 ? `, up from ${e1.st.toFixed(2)}` : ''}.`;
+    note.textContent = `s = ${s.toFixed(2)}: on average the output's rounding error is ${pct(c.sal + c.rest)} of what it is with no scaling (${pct(c.sal)} from the first weight, ${pct(c.rest)} from the other ${G - 1}). The lowest is ${pct(curve[best].sal + curve[best].rest)}, at s = ${SS[best].toFixed(2)}. In this group, the first weight is ${w[0].toFixed(2)}; times its input of ${BIG}, its rounding error moves the output by ${Math.sqrt(e.sal).toFixed(2)}${s > 1 ? ` (${Math.sqrt(e1.sal).toFixed(2)} with no scaling)` : ''}, and the step for every weight is ${e.st.toFixed(2)}${e.st > e1.st + 1e-9 ? `, up from ${e1.st.toFixed(2)}` : ''}.`;
   };
   make(); draw();
 };
