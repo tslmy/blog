@@ -42,14 +42,11 @@ That is the cheap end. Methods that train go further: they tune all the rounding
 Not every layer gets the same treatment, either:
 
 - **The [embedding](https://en.wikipedia.org/wiki/Word_embedding) table and the output head** are often kept at 8 bits or more, because rounding them tends to hurt more than their share of the weights suggests. The last article kept the embedding at 8 bits too.
-- **Some layers get more bits than others.** llama.cpp's mixed "k-quant" formats do this.[^kquant] Its popular Q4_K_M stores most weights with about 4.5 bits, but gives 6 bits to the output head, and to the attention value matrices and feed-forward down-projections of the first and last eighth of the layers and of every third layer in between.
-  The name has three parts:
-  - **Q4:** the base format rounds each weight to 4 bits.
-  - **K:** a "k-quant". 256 weights form a *super-block* of 8 blocks of 32. Each block has its own scale and minimum (a weight is the scale times its 4-bit number, plus the minimum), both rounded to 6 bits, and the super-block has one 16-bit scale and minimum for those. The 8 × 12 + 32 = 128 bits of scales on top of 256 × 4 bits of weights are the extra half bit.
-  - **M:** the "medium" mix. Q4_K_S, the "small" mix, gives only a few of the first layers 5 bits instead, so the file is smaller and a little less accurate. (For 3 bits there is also an "L" mix.)
+- **Some layers get more bits than others.** llama.cpp's mixed "k-quant" formats do this.[^kquant] Its popular Q4_K_M[^q4km] stores most weights with about 4.5 bits, but gives 6 bits to the output head, and to the attention value matrices and feed-forward down-projections of the first and last eighth of the layers and of every third layer in between.
 - **[Convolution](https://en.wikipedia.org/wiki/Convolutional_neural_network) layers** get one scale per output channel (per filter), not one for the whole layer. Filters can differ in size by orders of magnitude, and one shared scale wipes out the small ones.
 
 [^kquant]: The k-quants came in [llama.cpp pull request 1684](https://github.com/ggml-org/llama.cpp/pull/1684). Which tensor gets which format is decided in llama.cpp's `llama-quant.cpp`; the rule for Q4_K_M described here is the one in its current code. Exact details change between versions.
+[^q4km]: The name has three parts. **Q4**: the base format rounds each weight to 4 bits. **K**: a "k-quant". 256 weights form a super-block of 8 blocks of 32. Each block has its own scale and minimum (a weight is the scale times its 4-bit number, plus the minimum), both rounded to 6 bits, and the super-block has one 16-bit scale and minimum for those. Those 128 bits of scales on top of 256 × 4 bits of weights are the extra half bit. **M**: the "medium" mix. Q4_K_S, the "small" mix, gives only a few of the first layers 5 bits instead, so the file is smaller and a little less accurate. For 3 bits there are S, M and L mixes; for 4 bits only S and M.
 
 A picture helps with the words. An image has 3 *channels* (red, green and blue), and a convolution layer has a set of *filters*. Each filter is a small block of weights, 3 × 3 pixels deep through all input channels, that slides over the image and makes one *output channel*. So a filter is one output channel's weights, and a per-channel scale is a per-filter scale:
 
