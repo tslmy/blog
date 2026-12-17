@@ -51,12 +51,12 @@ Not every layer gets the same treatment, either:
 A picture helps with the words. An image has 3 *channels* (red, green and blue), and a convolution layer has a set of *filters*. Each filter is a small block of weights, 3 × 3 pixels deep through all input channels, that slides over the image and makes one *output channel*. So a filter is one output channel's weights, and a per-channel scale is a per-filter scale:
 
 <figure class="widget wide" id="conv" data-widget="conv">
-  <figcaption><strong>Channels, filters, and one scale per filter.</strong> Top: an input with 3 channels, 4 filters of 3 × 3 × 3 weights, and the 4 output channels they make. Bottom: each filter's 27 weights, rounded to 4 bits. The filters differ in size by up to 60 times, as real ones can. Red dots are weights that round to zero.</figcaption>
+  <figcaption><strong>Channels, filters, and one scale per filter.</strong> Top: a small picture with 3 input channels, 4 filters of 3 × 3 × 3 weights, and the 4 output channels they make, each drawn from its real numbers. Each slice of a filter sits beside the input channel it is applied to, and each output channel has the color of the filter that makes it. Positive numbers are in color, negative ones in gray, and stronger means larger. The filters show their weights after rounding to 4 bits, and the outputs are computed from those rounded weights. Bottom: each filter's 27 weights on a number line. The filters differ in size by up to 60 times, as real ones can. Hollow dots are weights that round to zero. Point at or tap a filter, an output channel, a number line or a table row to pick out one filter. Tap again to let go.</figcaption>
   <div class="sx-controls">
     <span class="sx-seg" role="group" aria-label="Where the step comes from"><button data-sc="layer" aria-pressed="true">one step for the layer</button><button data-sc="filter" aria-pressed="false">one step per filter</button></span>
     <button data-act="new">new filters</button>
   </div>
-  <svg class="sx-conv" viewBox="0 0 640 330" role="img" aria-label="A convolution layer's filters and their weights on number lines, rounded with one step or one step per filter"></svg>
+  <svg class="sx-conv" viewBox="0 0 640 418" role="img" aria-label="A convolution layer drawn as heatmaps: an input picture with 3 channels, 4 filters and their 4 output channels, then each filter's weights on number lines, rounded with one step for the layer or one step per filter"></svg>
   <table class="sx-stat"></table>
   <p class="sx-note sx-readout" aria-live="polite">&nbsp;</p>
 </figure>
