@@ -33,6 +33,10 @@ const widgets = {
   rot3dg: () => import('./widgets/rot3dg.js'),
   sizecalc: () => import('./widgets/sizecalc.js'),
   spread: () => import('./widgets/spread.js'),
+  pipeline: () => import('./widgets/pipeline.js'),
+  conv: () => import('./widgets/conv.js'),
+  convslide: () => import('./widgets/convslide.js'),
+  unroll: () => import('./widgets/unroll.js'),
   whichlayer: () => import('./widgets/whichlayer.js'),
 };
 

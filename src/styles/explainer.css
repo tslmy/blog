@@ -16,11 +16,14 @@
   --sx-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
   /* eight distinguishable colours for groups, in a fixed order */
   --pc0: #2a78d6; --pc1: #eb6834; --pc2: #1baf7a; --pc3: #eda100; --pc4: #e87ba4; --pc5: #008300; --pc6: #6250d6; --pc7: #e34948;
+  /* filter colours for the convolution figure: kept clear of the red, green and blue of an image's channels */
+  --cf0: #7a3fe0; --cf1: #e09a00; --cf2: #c21cc2; --cf3: #8b5a2b;
 }
 @media (prefers-color-scheme: dark) {
   .explainer {
     --sx-blue: #7fb0ea; --sx-red: #f08c73; --sx-gold: #f2c14e; --sx-green: #6fc28f; --sx-purple: #b49af0;
     --pc0: #3987e5; --pc1: #d95926; --pc2: #199e70; --pc3: #c98500; --pc4: #d55181; --pc5: #0ca30c; --pc6: #9085e9; --pc7: #e66767;
+    --cf0: #a07cf0; --cf1: #e0a52a; --cf2: #e060e0; --cf3: #b98552;
   }
 }
 

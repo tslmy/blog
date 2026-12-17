@@ -128,6 +128,37 @@
 /* Marks that can be activated from the keyboard show where the focus is */
 :where(.explainer figure.widget) svg [role=button]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+/* Vector quantization: pairs of weights as points (.sx-vq), groups of three in 3D (.sx-vq3), and the cost of bigger groups */
+.sx-vq .axl, .sx-vq3 .axl { font-style: italic; fill: var(--text); }
+.sx-vq { color: var(--text); }
+.sx-vq3 { touch-action: none; cursor: grab; }
+.sx-vq3:active { cursor: grabbing; }
+.sx-awq .axl, .sx-trellis .axl { font-style: italic; fill: var(--text); }
+.sx-stat td.heat { border-radius: 2px; }
+.sx-stat tr.cur th { font-weight: bold; }
+.sx-stat tr.cur { box-shadow: inset 3px 0 var(--sx-blue); }
+.sx-stat tr.cur th { color: var(--sx-blue); }
+
+/* Small moving icons in a table of method families. */
+.fam-icon { display: inline-block; width: 1.6em; height: 1.6em; vertical-align: middle; }
+.fam-icon svg { width: 100%; height: 100%; overflow: visible; }
+.fam-icon rect, .fam-icon circle { fill: var(--sx-blue); }
+.fam-icon line { stroke: var(--sx-gold); stroke-width: 2; stroke-linecap: round; }
+.fam-scale .fi-a { fill: var(--sx-red); transform-origin: 6.5px 18px; animation: fi-grow 3s ease-in-out infinite; }
+.fam-scale .fi-b { transform-origin: 17.5px 18px; animation: fi-grow 3s ease-in-out infinite reverse; }
+.fam-rot .fi-spin { transform-origin: 12px 12px; animation: fi-spin 4s ease-in-out infinite; }
+.fam-grid circle { fill: var(--sx-gold); animation: fi-in 3s ease-in-out infinite; }
+.fam-grid .fi-d1 { --dx: 4px; --dy: 4px; } .fam-grid .fi-d2 { --dx: -4px; --dy: 4px; }
+.fam-grid .fi-d3 { --dx: 4px; --dy: -4px; } .fam-grid .fi-d4 { --dx: -4px; --dy: -4px; }
+.fam-free .fi-slide { animation: fi-slide 3s ease-in-out infinite; }
+@keyframes fi-grow { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(.5); } }
+@keyframes fi-spin { 0%, 20% { transform: rotate(0); } 60%, 100% { transform: rotate(90deg); } }
+@keyframes fi-in { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(var(--dx), var(--dy)); } }
+@keyframes fi-slide { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(2px); } }
+.fam-fmt .fb-s { fill: var(--sx-red); } .fam-fmt .fb-e1, .fam-fmt .fb-e2 { fill: var(--sx-gold); }
+.fam-fmt rect { animation: fi-flip 3s ease-in-out infinite; } .fam-fmt .fb-e1 { animation-delay: .4s; } .fam-fmt .fb-e2 { animation-delay: .8s; } .fam-fmt .fb-m { animation-delay: 1.2s; }
+@keyframes fi-flip { 0%, 60%, 100% { opacity: 1; } 30% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .fam-icon * { animation: none !important; } }
 /* Compatibility layers: the stack builder, calls vs instructions, library calls, and the log sorter (.sx-cl) */
 .sx-cl { --cl-chip: var(--sx-red); --cl-os: var(--sx-blue); --cl-size: var(--sx-gold); --cl-gfx: var(--sx-purple); --cl-lib: var(--sx-green); }
 .sx-cl-stack { display: grid; gap: 4px; margin: .4rem 0; }
@@ -213,3 +244,10 @@
 .explainer figure.photo img { display: block; width: 100%; height: auto; border-radius: 6px; }
 .explainer figure.photo figcaption { margin-top: .45rem; font-size: .85rem; line-height: 1.4; text-align: center; color: var(--muted); }
 .sx-cl svg tspan.cd { font-family: var(--sx-mono); font-size: .95em; }
+p .fam-icon, li .fam-icon { width: 1.25em; height: 1.25em; vertical-align: -0.25em; }
+/* The rounding-error table of part 1's convolution figures stands outside any figure; its caption says which bits it shows */
+.sx-conv-errors { margin: 1rem 0 1.4rem; }
+.sx-conv-errors caption { caption-side: top; text-align: left; color: var(--muted); font-size: .85rem; padding-bottom: .3rem; }
+.sx-conv-errors th, .sx-conv-errors td { vertical-align: bottom; }
+.fam-rows rect { animation: fi-row 3s ease-in-out infinite; } .fam-rows .fr2 { animation-delay: 1s; } .fam-rows .fr3 { animation-delay: 2s; }
+@keyframes fi-row { 0%, 40%, 100% { fill: var(--sx-blue); } 12%, 28% { fill: var(--sx-gold); } }
