@@ -19,6 +19,10 @@ time { color: var(--muted); font-size: .9rem; }
 .sidenote-toggle { display: none; }
 .sidenote { float: right; clear: right; width: 50%; margin-right: -60%; margin-top: .3rem; font-size: .85rem; line-height: 1.4; color: var(--muted); position: relative; }
 .sidenote::before { content: counter(sidenote) ' '; font-size: .8em; vertical-align: super; color: var(--accent); }
+.table-notes { font-size: .85rem; line-height: 1.4; color: var(--muted); margin: -.5rem 0 1rem; }
+.table-notes p { margin: .25rem 0; }
+.table-note-n { font-size: .8em; vertical-align: super; color: var(--accent); margin-right: .15em; }
+a.table-note-ref { text-decoration: none; }
 @media (max-width: 900px) {
   article .prose { width: 100%; }
   .sidenote { display: none; float: none; width: auto; margin: .6rem 0 .6rem 1rem; display: none; }
