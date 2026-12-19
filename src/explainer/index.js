@@ -48,6 +48,10 @@ const widgets = {
   ruler: () => import('./widgets/ruler.js'),
   scalers: () => import('./widgets/scalers.js'),
   smooth: () => import('./widgets/smooth.js'),
+  vq2d: () => import('./widgets/vq2d.js'),
+  vq3d: () => import('./widgets/vq3d.js'),
+  vqsurf: () => import('./widgets/vqsurf.js'),
+  vqmethods: () => import('./widgets/vqmethods.js'),
   whichlayer: () => import('./widgets/whichlayer.js'),
 };
 

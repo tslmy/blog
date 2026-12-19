@@ -3,6 +3,7 @@
 // With heat, every number column of the body gets a background whose strength follows its value within the column (the
 // first number in the cell's text), so the largest and smallest stand out without reading the digits. A column whose header
 // talks about errors shades in red (wrongness) instead of gold; with heat: 'rows', pass red: true when the rows hold errors.
+// red can also list column indices (0 is the first column) for columns that get worse as they grow, such as size or time.
 import { el } from './dom.js';
 
 const firstNumber = (s) => { const m = String(s).replace(/,/g, '').match(/^\s*[▸ ]*(-?\d+(\.\d+)?)/); return m ? +m[1] : null; };
@@ -23,9 +24,9 @@ export const fillTable = (table, rows, { rowHeaders = true, heat = false, red = 
   if (!heat) return;
   const body = [...table.querySelectorAll('tr')].slice(1), n = rows[0].length;      // heat: 'rows' compares within each row, anything else within each column
   const sets = heat === 'rows' ? body.map((tr) => [...tr.children].slice(1)) : Array.from({ length: n - 1 }, (_, j) => body.map((tr) => tr.children[j + 1]).filter(Boolean));
-  const isErr = (j) => red || /error|rounded to zero/i.test(rows[0][j + 1]?.text ?? rows[0][j + 1] ?? '');
+  const isErr = (j) => red === true || (Array.isArray(red) && red.includes(j + 1)) || /error|rounded to zero/i.test(rows[0][j + 1]?.text ?? rows[0][j + 1] ?? '');
   sets.forEach((cells, j) => {
-    const color = heat === 'rows' ? (red ? 'var(--sx-red)' : 'var(--sx-gold)') : isErr(j) ? 'var(--sx-red)' : 'var(--sx-gold)';
+    const color = heat === 'rows' ? (red === true ? 'var(--sx-red)' : 'var(--sx-gold)') : isErr(j) ? 'var(--sx-red)' : 'var(--sx-gold)';
     const vals = cells.map((td) => (td.dataset.v != null ? +td.dataset.v : firstNumber(td.textContent)));
     const ok = vals.filter((v) => v != null), lo = Math.min(...ok), hi = Math.max(...ok);
     if (ok.length < 2 || hi === lo) return;

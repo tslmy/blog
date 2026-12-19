@@ -1,25 +1,24 @@
 ---
 title: Making room for outliers
 date: '2026-12-19T06:26:23Z'
-description: AWQ and SmoothQuant scale channels, and rotations spread outliers out, so the parts that matter round better; plus HQQ, which rounds with no sample inputs. Part 2 of 4, with live figures.
+description: AWQ and SmoothQuant scale channels, and rotations spread outliers out, so the parts that matter round better. Part 2 of 4, with live figures.
 interactive: true
 ---
 
 This is part 2 of a four-part series[^reading] on quantization tricks, which builds on the earlier post [How a weight fits in 4 bits](/posts/202611211800-how-a-weight-fits-in-4-bits/).
 
-Some weights matter more than others, and a few stick out. [Part 1](/posts/202612131300-layer-by-layer-row-by-row/) cut a model into layers, rows and groups, and gave each group its own step. One large weight still sets that step for every other weight in its group. And an error on a weight that meets large inputs costs more than an error on the rest. This part changes the weights before they are rounded, so that the parts that matter most round better. The idea these tricks share comes first. Then three questions follow, and the sections below take them in order:
+Some weights matter more than others, and a few stick out. [Part 1](/posts/202612131300-layer-by-layer-row-by-row/) cut a model into layers, rows and groups, and gave each group its own step. One large weight still sets that step for every other weight in its group. And an error on a weight that meets large inputs costs more than an error on the rest. This part changes the weights before they are rounded, so that the parts that matter most round better. The idea these tricks share comes first. Then two questions follow, and the sections below take them in order:
 
 - Which weights matter most, and how can we protect them? [Scaling](#scaling-tricks).
 - What can we do about the few numbers that stick out? [Rotations](#rotations).
-- Do we need sample inputs for any of this? [HQQ](#no-calibration-data-hqq) does without.
 
 [^reading]: How to read the series: the figures are live, so move the sliders, press the buttons and drag the 3D views. Every number under a figure is computed in your browser from the points it draws. Collapsed "detours" hold side topics, and margin notes like this one point to published work (on a narrow screen, tap the number).
 
 |  | Part | What it covers | Methods |
 | --- | --- | --- | --- |
 | <span class="fam-icon fam-rows" aria-hidden="true"><svg viewBox="0 0 24 24"><rect class="fr1" x="4" y="4" width="16" height="4" rx="1"/><rect class="fr2" x="4" y="10" width="16" height="4" rx="1"/><rect class="fr3" x="4" y="16" width="16" height="4" rx="1"/></svg></span> | [1. Layer by layer, row by row](/posts/202612131300-layer-by-layer-row-by-row/) | How a model is cut up for rounding: one step per layer, per row or per group | Round-to-nearest, GPTQ, llama.cpp k-quants |
-| <span class="fam-icon fam-scale" aria-hidden="true"><svg viewBox="0 0 24 24"><rect class="fi-a" x="4" y="6" width="5" height="12" rx="1"/><rect class="fi-b" x="15" y="6" width="5" height="12" rx="1"/></svg></span> <span class="fam-icon fam-rot" aria-hidden="true"><svg viewBox="0 0 24 24"><rect class="fi-spin" x="6" y="6" width="12" height="12" rx="1.5"/></svg></span> <span class="fam-icon fam-free" aria-hidden="true"><svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><g class="fi-slide"><line x1="6" y1="7" x2="6" y2="17"/><line x1="12" y1="7" x2="12" y2="17"/><line x1="18" y1="7" x2="18" y2="17"/></g></svg></span> | **2. Making room for outliers** (this post) | Scaling channels and rotating groups so outliers fit; rounding with no sample inputs | AWQ, SmoothQuant, OmniQuant, OS+, AffineQuant, QuIP, QuIP#, QuaRot, SpinQuant, DuQuant, HQQ |
-| <span class="fam-icon fam-grid" aria-hidden="true"><svg viewBox="0 0 24 24"><circle class="fi-d1" cx="6" cy="6" r="2.2"/><circle class="fi-d2" cx="18" cy="6" r="2.2"/><circle class="fi-d3" cx="6" cy="18" r="2.2"/><circle class="fi-d4" cx="18" cy="18" r="2.2"/></svg></span> | 3. Rounding weights together | Putting the levels where the weights are: fitted levels and codebooks | NF4, SqueezeLLM, GPTVQ, QuIP#, AQLM |
+| <span class="fam-icon fam-scale" aria-hidden="true"><svg viewBox="0 0 24 24"><rect class="fi-a" x="4" y="6" width="5" height="12" rx="1"/><rect class="fi-b" x="15" y="6" width="5" height="12" rx="1"/></svg></span> <span class="fam-icon fam-rot" aria-hidden="true"><svg viewBox="0 0 24 24"><rect class="fi-spin" x="6" y="6" width="12" height="12" rx="1.5"/></svg></span> | **2. Making room for outliers** (this post) | Scaling channels and rotating groups so outliers fit | AWQ, SmoothQuant, OmniQuant, OS+, AffineQuant, QuIP, QuIP#, QuaRot, SpinQuant, DuQuant |
+| <span class="fam-icon fam-grid" aria-hidden="true"><svg viewBox="0 0 24 24"><circle class="fi-d1" cx="6" cy="6" r="2.2"/><circle class="fi-d2" cx="18" cy="6" r="2.2"/><circle class="fi-d3" cx="6" cy="18" r="2.2"/><circle class="fi-d4" cx="18" cy="18" r="2.2"/></svg></span> <span class="fam-icon fam-free" aria-hidden="true"><svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><g class="fi-slide"><line x1="6" y1="7" x2="6" y2="17"/><line x1="12" y1="7" x2="12" y2="17"/><line x1="18" y1="7" x2="18" y2="17"/></g></svg></span> | [3. Rounding weights together](/posts/202612131330-rounding-weights-together/) | Putting the levels where the weights are: fitted levels, a slid grid and codebooks | NF4, SqueezeLLM, HQQ, GPTVQ, QuIP#, AQLM |
 | <span class="fam-icon fam-fmt" aria-hidden="true"><svg viewBox="0 0 24 24"><rect class="fb-s" x="1.5" y="7" width="4.5" height="10" rx=".8"/><rect class="fb-e1" x="7" y="7" width="4.5" height="10" rx=".8"/><rect class="fb-e2" x="12.5" y="7" width="4.5" height="10" rx=".8"/><rect class="fb-m" x="18" y="7" width="4.5" height="10" rx=".8"/></svg></span> | 4. New number formats and the cache | Trellises, 4-bit floats, and rounding the KV cache | QTIP, MXFP4, NVFP4, KIVI |
 
 ## Change the weights, round, change back
@@ -30,7 +29,6 @@ Every trick in this part follows one recipe: change the weights, round them, the
 | --- | --- | --- |
 | [Scaling](#scaling-tricks) | Multiply some weights by a number $s$ | Divide them by $s$ |
 | [Rotations](#rotations) | Multiply a group of weights by a rotation matrix | Rotate them back (multiply by its transpose) |
-| [HQQ](#no-calibration-data-hqq) | Divide by the step, then slide by a tuned zero-point | Slide back, then multiply by the step |
 
 Why does this help, if the change back puts the weights where they were? Because the rounding happens in between. A good change puts the weights where rounding hurts them less. The change back is exact, so the only error left is that smaller rounding error.
 
@@ -46,7 +44,7 @@ Think of rounding as reading a length off a ruler whose marks are 1 apart. Lengt
   <p class="sx-note sx-readout" aria-live="polite">&nbsp;</p>
 </figure>
 
-Rotations and HQQ follow the same steps with a different change. The sections below take the three in turn.
+Rotations follow the same steps with a different change. The sections below take the two in turn.
 
 ## Scaling tricks
 
@@ -284,7 +282,7 @@ The cost is time. With 128 calibration samples, the paper reports 1 to 16 hours 
 
 [^incoh]: A matrix $W$ with $m \times n$ entries is *$\mu$-incoherent* when no entry is more than $\mu$ times the average size: $\max |W_{ij}| \le \mu \, \lVert W \rVert_F / \sqrt{mn}$. A random rotation makes $\mu$ small, about $\sqrt{\log n}$, however spiky $W$ was. [QuIP](https://arxiv.org/abs/2307.13304) borrows the word from [matrix completion](https://arxiv.org/abs/0805.4471), where a similar bound limits the entries of a matrix's singular vectors.
 
-[^e8]: QuIP# rounds each group of 8 weights at once, to the nearest of 65,536 points taken from the [E8 lattice](https://en.wikipedia.org/wiki/E8_lattice), the densest way to pack equal balls in 8 dimensions. Part 3 shows how rounding groups of weights together works.
+[^e8]: QuIP# rounds each group of 8 weights at once, to the nearest of 65,536 points taken from the [E8 lattice](https://en.wikipedia.org/wiki/E8_lattice), the densest way to pack equal balls in 8 dimensions. [Part 3](/posts/202612131330-rounding-weights-together/#what-real-methods-do) shows how rounding groups of weights together works.
 
 [^ste]: Rounding is flat almost everywhere, so its slope is zero and gives gradient descent nothing to follow. Methods like OmniQuant pretend that rounding has a slope of 1 when they compute gradients. This trick is called the [straight-through estimator](https://arxiv.org/abs/1308.3432).
 
@@ -326,7 +324,7 @@ $$
 
 an outlier of 8 becomes four values of 4, and the step can shrink by half.
 
-That is the main thing rotations buy: they spread outliers. Once no weight sticks out, a group of weights looks like a round, bell-shaped cloud. A shared grid or codebook made for such a cloud then fits it well, as part 3 shows.
+That is the main thing rotations buy: they spread outliers. Once no weight sticks out, a group of weights looks like a round, bell-shaped cloud. A shared grid or codebook made for such a cloud then fits it well, as [part 3](/posts/202612131330-rounding-weights-together/) shows.
 
 How does one rotation mix a whole row? The [earlier post](/posts/202611211800-how-a-weight-fits-in-4-bits/#step-2-rotate-the-group) turned groups of two weights as points in 2D. A rotation of many weights is built from exactly such turns: each one mixes just two weights, and enough of them, in the right order, make any rotation. A Hadamard matrix is built this way, and that is also how it is applied fast. Here is one row of 16 weights with one outlier, rotated one 2D turn at a time:
 
@@ -373,59 +371,16 @@ The published methods differ in which rotation they use and in what they rotate:
 
 They fall into two camps:
 
-- **Weights alone, as low as 2 bits,** for models that must fit in little memory: QuIP, QuIP#, and the codebook and trellis methods of part 3 and part 4.
+- **Weights alone, as low as 2 bits,** for models that must fit in little memory: QuIP, QuIP#, and the codebook and trellis methods of [part 3](/posts/202612131330-rounding-weights-together/) and part 4.
 - **Everything at 4 bits** (*W4A4KV4*: weights, activations and the KV cache), so that the hardware can multiply in 4 bits too: QuaRot, SpinQuant, DuQuant.
 
 Rotating the activations is what makes the second camp possible. A rotation spreads an outlier channel across all channels of a token, which is exactly what per-token rounding needs.
 
-## No calibration data: HQQ
-
-Rounding can work without any sample inputs. The scaling methods and most rotations above need calibration data; [HQQ](https://mobiusml.github.io/hqq_blog/) (Half-Quadratic Quantization) fits the rounding to the weights alone. That has two benefits. It is fast: a few minutes for [Llama-2-70B](https://arxiv.org/abs/2307.09288), over 50 times faster than GPTQ, by its authors' count. And it cannot fit itself too closely to a calibration set, because there is none.
-
-What does it fit, then? HQQ keeps the usual asymmetric format: a step $s$ and a zero-point $z$ per group, so a weight is stored as $\mathrm{round}(w/s + z)$ and read back as $(q - z)\,s$, where $q$ is the stored whole number. That division and slide are its change [before rounding](#change-the-weights-round-change-back). It sets the step from the group's smallest and largest weight and keeps it fixed. Then it tunes **only the zero-point**, which slides the grid of levels left or right.
-
-What does it tune the zero-point for? An [$\ell_p$ norm](https://en.wikipedia.org/wiki/Lp_space) with $p = 0.7$, in place of the usual squared error. This norm pushes most errors close to zero and lets a few of them stay large. Each round of fitting rounds the weights, shrinks the errors toward zero, and resets the zero-point to the average that fits what remains. It stops when the error stops falling.
-
-<figure class="widget wide" id="hqqsteps" data-widget="hqqsteps">
-  <figcaption><strong>HQQ, one step at a time.</strong> A toy group of 16 weights (blue dots, one per row, sorted) at 2 bits, so the grid has 4 levels (gold lines). The step stays fixed. Each round has three steps: round every weight to its nearest level (open circles; the gray lines are the errors), shrink the errors (the red part of an error is the part HQQ forgives, and the red circles are the weights minus that part), and slide the grid to fit the red circles on average. Right: the mean error after each round.</figcaption>
-  <div class="sx-controls">
-    <button data-act="restart">↺ start over</button>
-    <button data-act="prev">◀ back</button>
-    <button data-act="play" aria-pressed="false">▶ play</button>
-    <button data-act="next">next ▶</button>
-    <button data-act="new">new weights</button>
-  </div>
-  <svg class="sx-hqqsteps" viewBox="0 0 640 230" role="img" aria-label="Sixteen weights in rows over a grid of four levels, with each weight's rounding error, the forgiven part of it in red, and a chart of the mean error after each round"></svg>
-  <p class="sx-note sx-readout" aria-live="polite">&nbsp;</p>
-  <p class="sx-note">The weights here are in units of their spread, so the shrink step has errors to forgive. At a real model's size it sets every error to zero; the side note under the next figure says more. In about half of all groups the first slide already raises the error, and HQQ stops after one round; "new weights" passes over those and draws groups that take at least 3 rounds.</p>
-</figure>
-
-### How does it fare?
-
-<figure class="widget wide" id="hqq" data-widget="hqq">
-  <figcaption><strong>Sliding the grid.</strong> One group of 64 weights (dots, in units of their spread), and the levels each method rounds them to. The step is the same in every row; only the grid's position differs. The curve shows the rounding error as the grid slides up to half a step either way, with each method's choice marked. "Best slide" tries 401 positions. The table averages 2,000 groups.</figcaption>
-  <div class="sx-controls">
-    <label>Bits <input type="range" min="2" max="4" step="1" value="3" data-k="b"> <output data-o="b"></output></label>
-    <button data-k="outlier" aria-pressed="false">one weight 6× the spread</button>
-    <button data-act="new">new weights</button>
-  </div>
-  <svg class="sx-hqq" viewBox="0 0 640 360" role="img" aria-label="A group of weights with three grids of levels, and a curve of the rounding error against where the grid sits"></svg>
-  <table class="sx-stat"></table>
-  <p class="sx-note sx-readout" aria-live="polite">&nbsp;</p>
-</figure>
-
-On bell-curve groups, sliding the grid buys little. The best slide takes off about 6–7% of the error, and HQQ about half of that.[^hqqshrink]
-
-[^hqqshrink]: In this figure the weights are the size of a real model's (spread 0.02). At that size HQQ's shrink step sets every error to zero, so each update of the zero-point is the plain average.
-
-So why use HQQ? Because it gets close to the calibrated methods with none of their cost. On Llama-2-7B at 4 bits with groups of 64, its authors report a [Wikitext-2](https://arxiv.org/abs/1609.07843) [perplexity](https://en.wikipedia.org/wiki/Perplexity) of 5.30 (lower is better), next to 5.28 for AWQ and 5.38 for GPTQ. At 3 bits with groups of 64, HQQ reports 5.82 and GPTQ 6.10.
-
 ## What it adds up to
 
-- **Scaling protects what matters.** AWQ scales up the weights that meet large inputs, as far as the group's step allows. SmoothQuant moves outlier channels from the inputs into the weights, which round more easily.
+- **Scaling protects what matters.** AWQ scales up the weights that meet large inputs, as far as the group's step allows. SmoothQuant moves outlier channels from the inputs into the weights, which round more easily.[^madeup]
 - **Rotations spread outliers.** That lets the weights alone go down to 2 bits, or lets weights, activations and the KV cache all go to 4 bits.
-- **Some tricks work on the weights alone.** HQQ fits only the zero-point, with no sample inputs. It comes close to AWQ at 4 bits and does better than GPTQ at 3 bits.
 
-About the figures: the weights and inputs here are made up, drawn from bell curves with outliers set by hand. Nothing in this series was measured on SmolLM2 or any other model; the numbers from real models are the papers' own, as cited.
+[^madeup]: The figures in this part use made-up weights and inputs, drawn from bell curves with outliers set by hand. Nothing in this series was measured on SmolLM2 or any other model; the numbers from real models are the papers' own, as cited.
 
-Next, part 3 rounds several weights together, to a codebook.
+Next, [part 3](/posts/202612131330-rounding-weights-together/) rounds several weights together, to a codebook.

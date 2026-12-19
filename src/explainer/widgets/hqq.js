@@ -41,6 +41,12 @@ export default (fig) => {
       return t.map((v) => Math.sqrt(v / N) / SD); })());
     return [`${b}`, ...a.map((v, i) => `${(v * 100).toFixed(1)}%${i ? ` (${((1 - v / a[0]) * 100).toFixed(1)}% less)` : ''}`)];
   })], { rowHeaders: true, heat: 'rows', red: true });
+  // each method's column header takes the color of its grid lines, and the row for the chosen bits is marked
+  const mark = (b) => {
+    const trs = [...tab.querySelectorAll('tr')];
+    ['var(--sx-gold)', 'var(--sx-blue)', 'var(--sx-green)'].forEach((c, j) => { const th = trs[0]?.children[j + 1]; if (th) { th.style.color = c; th.style.boxShadow = `inset 0 -3px ${c}`; } });
+    trs.slice(1).forEach((tr) => tr.classList.toggle('cur', tr.firstChild?.textContent === String(b)));
+  };
   const make = () => { const r = rng(seed()); W = Array.from({ length: G }, () => gauss(r) * SD); if (sw.outlier) W[0] = 6 * SD; };
   const draw = () => {
     const b = ctl.b, f = fit(W, b), kids = [], R = Math.max(...W.map(Math.abs)) / SD * 1.1, X = (v) => 330 + v / SD / R * 280;
@@ -63,6 +69,7 @@ export default (fig) => {
     kids.push(svgLine(x0, yb, x0, YS(top), 'ax'), svgText(x0 - 6, YS(top) + 10, `${(top * 100).toFixed(0)}%`, 'end'), svgText(x0 - 6, yb, '0', 'end'));
     svg.replaceChildren(...kids);
     table();
+    mark(b);
     const a = f.rms(f.z0) / SD, h = f.rms(f.z) / SD;
     note.textContent = `This group: the grid set by the smallest and largest weight rounds with ${(a * 100).toFixed(1)}% error (as a share of the weights' spread); HQQ moves it by ${Math.abs(f.z - f.z0).toFixed(2)} of a step in ${f.rounds} round${f.rounds === 1 ? '' : 's'} and gets ${(h * 100).toFixed(1)}%. Its shrink step set ${(f.zeroed * 100).toFixed(0)}% of the errors to zero, so each update was ${f.zeroed > .99 ? 'the plain average' : 'close to the plain average'}.`;
   };
