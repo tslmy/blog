@@ -1,6 +1,6 @@
 ---
 title: Rounding weights together
-date: '2026-12-19T14:10:00Z'
+date: '2026-12-19T14:08:16Z'
 description: From one weight at a time to codebooks for pairs and triples, and what NF4, SqueezeLLM, HQQ, GPTVQ, QuIP# and AQLM do. Part 3 of 4, with live figures.
 interactive: true
 ---
