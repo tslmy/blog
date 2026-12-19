@@ -1,6 +1,6 @@
 ---
 title: Making room for outliers
-date: '2026-12-13T13:15:00Z'
+date: '2026-12-19T06:26:23Z'
 description: AWQ and SmoothQuant scale channels, and rotations spread outliers out, so the parts that matter round better; plus HQQ, which rounds with no sample inputs. Part 2 of 4, with live figures.
 interactive: true
 ---

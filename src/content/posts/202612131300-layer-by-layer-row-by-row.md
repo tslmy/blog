@@ -1,6 +1,6 @@
 ---
 title: Layer by layer, row by row
-date: '2026-12-13T13:00:00Z'
+date: '2026-12-17T07:39:57Z'
 description: Before any trick, how a model is cut up for rounding, one layer, one row and one group at a time, and why each row gets its own step. Part 1 of 4, with live figures.
 interactive: true
 ---
