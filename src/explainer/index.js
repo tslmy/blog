@@ -37,6 +37,17 @@ const widgets = {
   conv: () => import('./widgets/conv.js'),
   convslide: () => import('./widgets/convslide.js'),
   unroll: () => import('./widgets/unroll.js'),
+  awq: () => import('./widgets/awq.js'),
+  awqkeep: () => import('./widgets/awqkeep.js'),
+  coupling: () => import('./widgets/coupling.js'),
+  gdmap: () => import('./widgets/gdmap.js'),
+  hqq: () => import('./widgets/hqq.js'),
+  hqqsteps: () => import('./widgets/hqqsteps.js'),
+  matscale: () => import('./widgets/matscale.js'),
+  rotturns: () => import('./widgets/rotturns.js'),
+  ruler: () => import('./widgets/ruler.js'),
+  scalers: () => import('./widgets/scalers.js'),
+  smooth: () => import('./widgets/smooth.js'),
   whichlayer: () => import('./widgets/whichlayer.js'),
 };
 

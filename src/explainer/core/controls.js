@@ -30,7 +30,9 @@ export const switches = (fig, onChange) => {
 // A figure's random example: the returned function gives the current seed, and the figure's "new" button moves to the next one.
 export const reseedable = (fig, seed, onNew) => {
   fig.querySelector('[data-act=new]')?.addEventListener('click', () => { seed = nextSeed(seed); onNew(); });
-  return () => seed;
+  const get = () => seed;
+  get.skip = () => { seed = nextSeed(seed); };   // for a figure that passes over seeds it can't use
+  return get;
 };
 
 // A pick-one group: the buttons carrying data-<attr> are the alternatives, the chosen one has aria-pressed. The returned

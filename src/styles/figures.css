@@ -251,3 +251,19 @@ p .fam-icon, li .fam-icon { width: 1.25em; height: 1.25em; vertical-align: -0.25
 .sx-conv-errors th, .sx-conv-errors td { vertical-align: bottom; }
 .fam-rows rect { animation: fi-row 3s ease-in-out infinite; } .fam-rows .fr2 { animation-delay: 1s; } .fam-rows .fr3 { animation-delay: 2s; }
 @keyframes fi-row { 0%, 40%, 100% { fill: var(--sx-blue); } 12%, 28% { fill: var(--sx-gold); } }
+/* Small moving icons for each scaling trick in part 2's comparison table */
+.tr-awq .ta-imp { fill: var(--sx-red); transform-origin: 13px 20px; animation: ta-grow 3s ease-in-out infinite; }
+@keyframes ta-grow { 0%, 15%, 100% { transform: scaleY(1); } 45%, 70% { transform: scaleY(1.8); } }
+.tr-smooth .ts-x { fill: var(--sx-gold); transform-origin: 8px 20px; animation: ts-down 3s ease-in-out infinite; }
+.tr-smooth .ts-w { transform-origin: 16px 20px; animation: ts-up 3s ease-in-out infinite; }
+@keyframes ts-down { 0%, 15%, 100% { transform: scaleY(1); } 45%, 70% { transform: scaleY(.55); } }
+@keyframes ts-up { 0%, 15%, 100% { transform: scaleY(1); } 45%, 70% { transform: scaleY(1.7); } }
+.tr-osplus .to-bar { transform-origin: 12px 12px; animation: to-shift 3.5s ease-in-out infinite; }
+@keyframes to-shift { 0%, 10%, 100% { transform: translateX(4px) scaleX(1); } 35% { transform: translateX(0) scaleX(1); } 60%, 80% { transform: translateX(0) scaleX(.6); } }
+.tr-omni .tm-bar { transform-origin: 12px 12px; animation: tm-clip 3s ease-in-out infinite; }
+.tr-omni .tm-l { animation: tm-in-l 3s ease-in-out infinite; } .tr-omni .tm-r { animation: tm-in-r 3s ease-in-out infinite; }
+@keyframes tm-clip { 0%, 15%, 100% { transform: scaleX(1); } 45%, 70% { transform: scaleX(.7); } }
+@keyframes tm-in-l { 0%, 15%, 100% { transform: translateX(0); } 45%, 70% { transform: translateX(2.7px); } }
+@keyframes tm-in-r { 0%, 15%, 100% { transform: translateX(0); } 45%, 70% { transform: translateX(-2.7px); } }
+.tr-affine .tf-off { fill: var(--sx-gold); animation: tf-fill 3s ease-in-out infinite; }
+@keyframes tf-fill { 0%, 15%, 100% { opacity: .12; } 45%, 70% { opacity: 1; } }

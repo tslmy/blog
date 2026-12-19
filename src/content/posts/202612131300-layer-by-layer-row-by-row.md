@@ -1,6 +1,6 @@
 ---
 title: Layer by layer, row by row
-date: '2026-12-13T13:00:00Z'
+date: '2026-12-17T07:39:57Z'
 description: Before any trick, how a model is cut up for rounding, one layer, one row and one group at a time, and why each row gets its own step. Part 1 of 4, with live figures.
 interactive: true
 ---
@@ -11,16 +11,16 @@ interactive: true
 
 Most tricks fall into five families:
 
-- <span class="fam-icon fam-scale" aria-hidden="true"><svg viewBox="0 0 24 24"><rect class="fi-a" x="4" y="6" width="5" height="12" rx="1"/><rect class="fi-b" x="15" y="6" width="5" height="12" rx="1"/></svg></span> **Scaling** multiplies some channels up and others down (part 2).
-- <span class="fam-icon fam-rot" aria-hidden="true"><svg viewBox="0 0 24 24"><rect class="fi-spin" x="6" y="6" width="12" height="12" rx="1.5"/></svg></span> **Rotations** turn each group so that its size spreads evenly (part 2).
-- <span class="fam-icon fam-free" aria-hidden="true"><svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><g class="fi-slide"><line x1="6" y1="7" x2="6" y2="17"/><line x1="12" y1="7" x2="12" y2="17"/><line x1="18" y1="7" x2="18" y2="17"/></g></svg></span> **Calibration-free** methods fit the rounding with no sample inputs (part 2).
+- <span class="fam-icon fam-scale" aria-hidden="true"><svg viewBox="0 0 24 24"><rect class="fi-a" x="4" y="6" width="5" height="12" rx="1"/><rect class="fi-b" x="15" y="6" width="5" height="12" rx="1"/></svg></span> **Scaling** multiplies some channels up and others down ([part 2](/posts/202612131315-making-room-for-outliers/#scaling-tricks)).
+- <span class="fam-icon fam-rot" aria-hidden="true"><svg viewBox="0 0 24 24"><rect class="fi-spin" x="6" y="6" width="12" height="12" rx="1.5"/></svg></span> **Rotations** turn each group so that its size spreads evenly ([part 2](/posts/202612131315-making-room-for-outliers/#rotations)).
+- <span class="fam-icon fam-free" aria-hidden="true"><svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><g class="fi-slide"><line x1="6" y1="7" x2="6" y2="17"/><line x1="12" y1="7" x2="12" y2="17"/><line x1="18" y1="7" x2="18" y2="17"/></g></svg></span> **Calibration-free** methods fit the rounding with no sample inputs ([part 2](/posts/202612131315-making-room-for-outliers/#no-calibration-data-hqq)).
 - <span class="fam-icon fam-grid" aria-hidden="true"><svg viewBox="0 0 24 24"><circle class="fi-d1" cx="6" cy="6" r="2.2"/><circle class="fi-d2" cx="18" cy="6" r="2.2"/><circle class="fi-d3" cx="6" cy="18" r="2.2"/><circle class="fi-d4" cx="18" cy="18" r="2.2"/></svg></span> **Smarter grids** put the levels where the weights are (part 3).
 - <span class="fam-icon fam-fmt" aria-hidden="true"><svg viewBox="0 0 24 24"><rect class="fb-s" x="1.5" y="7" width="4.5" height="10" rx=".8"/><rect class="fb-e1" x="7" y="7" width="4.5" height="10" rx=".8"/><rect class="fb-e2" x="12.5" y="7" width="4.5" height="10" rx=".8"/><rect class="fb-m" x="18" y="7" width="4.5" height="10" rx=".8"/></svg></span> **New number formats** build a better grid into the way each number is stored, as a trellis code or a small float (part 4).
 
 |  | Part | What it covers | Methods |
 | --- | --- | --- | --- |
 | <span class="fam-icon fam-rows" aria-hidden="true"><svg viewBox="0 0 24 24"><rect class="fr1" x="4" y="4" width="16" height="4" rx="1"/><rect class="fr2" x="4" y="10" width="16" height="4" rx="1"/><rect class="fr3" x="4" y="16" width="16" height="4" rx="1"/></svg></span> | **1. Layer by layer, row by row** (this post) | How a model is cut up for rounding: one step per layer, per row or per group | Round-to-nearest, GPTQ, llama.cpp k-quants |
-| <span class="fam-icon fam-scale" aria-hidden="true"><svg viewBox="0 0 24 24"><rect class="fi-a" x="4" y="6" width="5" height="12" rx="1"/><rect class="fi-b" x="15" y="6" width="5" height="12" rx="1"/></svg></span> <span class="fam-icon fam-rot" aria-hidden="true"><svg viewBox="0 0 24 24"><rect class="fi-spin" x="6" y="6" width="12" height="12" rx="1.5"/></svg></span> <span class="fam-icon fam-free" aria-hidden="true"><svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><g class="fi-slide"><line x1="6" y1="7" x2="6" y2="17"/><line x1="12" y1="7" x2="12" y2="17"/><line x1="18" y1="7" x2="18" y2="17"/></g></svg></span> | 2. Making room for outliers | Scaling channels and rotating groups so outliers fit; rounding with no sample inputs | AWQ, SmoothQuant, OmniQuant, OS+, AffineQuant, QuIP, QuIP#, QuaRot, SpinQuant, DuQuant, HQQ |
+| <span class="fam-icon fam-scale" aria-hidden="true"><svg viewBox="0 0 24 24"><rect class="fi-a" x="4" y="6" width="5" height="12" rx="1"/><rect class="fi-b" x="15" y="6" width="5" height="12" rx="1"/></svg></span> <span class="fam-icon fam-rot" aria-hidden="true"><svg viewBox="0 0 24 24"><rect class="fi-spin" x="6" y="6" width="12" height="12" rx="1.5"/></svg></span> <span class="fam-icon fam-free" aria-hidden="true"><svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><g class="fi-slide"><line x1="6" y1="7" x2="6" y2="17"/><line x1="12" y1="7" x2="12" y2="17"/><line x1="18" y1="7" x2="18" y2="17"/></g></svg></span> | [2. Making room for outliers](/posts/202612131315-making-room-for-outliers/) | Scaling channels and rotating groups so outliers fit; rounding with no sample inputs | AWQ, SmoothQuant, OmniQuant, OS+, AffineQuant, QuIP, QuIP#, QuaRot, SpinQuant, DuQuant, HQQ |
 | <span class="fam-icon fam-grid" aria-hidden="true"><svg viewBox="0 0 24 24"><circle class="fi-d1" cx="6" cy="6" r="2.2"/><circle class="fi-d2" cx="18" cy="6" r="2.2"/><circle class="fi-d3" cx="6" cy="18" r="2.2"/><circle class="fi-d4" cx="18" cy="18" r="2.2"/></svg></span> | 3. Rounding weights together | Putting the levels where the weights are: fitted levels and codebooks | NF4, SqueezeLLM, GPTVQ, QuIP#, AQLM |
 | <span class="fam-icon fam-fmt" aria-hidden="true"><svg viewBox="0 0 24 24"><rect class="fb-s" x="1.5" y="7" width="4.5" height="10" rx=".8"/><rect class="fb-e1" x="7" y="7" width="4.5" height="10" rx=".8"/><rect class="fb-e2" x="12.5" y="7" width="4.5" height="10" rx=".8"/><rect class="fb-m" x="18" y="7" width="4.5" height="10" rx=".8"/></svg></span> | 4. New number formats and the cache | Trellises, 4-bit floats, and rounding the KV cache | QTIP, MXFP4, NVFP4, KIVI |
 
@@ -29,7 +29,7 @@ The families are tools. What they are aimed at, the *target*, is a separate choi
 | Target | What it is | Why round it | Where in this series |
 | --- | --- | --- | --- |
 | **Weights** | The model's learned numbers, fixed after training | They are most of the file, and every one is read for every token | All four parts |
-| **[Activations](https://en.wikipedia.org/wiki/Activation_function)** | The numbers flowing between layers, new for every input | With weights and inputs both in whole numbers, the chip can multiply faster | SmoothQuant, in part 2 |
+| **[Activations](https://en.wikipedia.org/wiki/Activation_function)** | The numbers flowing between layers, new for every input | With weights and inputs both in whole numbers, the chip can multiply faster | [SmoothQuant](/posts/202612131315-making-room-for-outliers/#smoothquant-move-the-size-from-inputs-to-weights), in part 2 |
 | **KV cache** | The keys and values that [attention](https://en.wikipedia.org/wiki/Attention_(machine_learning)) keeps for every [token](https://en.wikipedia.org/wiki/Large_language_model#Tokenization) the model has seen | It grows with the length of the text, and for long texts can outgrow the weights | Part 4 |
 
 <details class="detour">
@@ -125,8 +125,8 @@ To round, the next two figures use the simplest recipe, [*symmetric round-to-nea
 
 The common changes, and where this series meets them:
 
-- **A zero-point:** *asymmetric* rounding shifts the levels to run from the smallest weight to the largest, instead of centering them on zero. The k-quants above store such a minimum, and HQQ, in part 2, tunes it.
-- **A smaller step:** letting the few largest weights clip to the top level gives every other weight finer levels. OmniQuant, in part 2, learns where to clip.
+- **A zero-point:** *asymmetric* rounding shifts the levels to run from the smallest weight to the largest, instead of centering them on zero. The k-quants above store such a minimum, and HQQ, in [part 2](/posts/202612131315-making-room-for-outliers/#no-calibration-data-hqq), tunes it.
+- **A smaller step:** letting the few largest weights clip to the top level gives every other weight finer levels. OmniQuant, in [part 2](/posts/202612131315-making-room-for-outliers/#omniquant-learn-the-scales-by-training), learns where to clip.
 - **Uneven levels:** NF4 and codebooks put the levels where the weights are, in part 3.
 - **A limited step:** MXFP4 only allows powers of two, in part 4.
 
@@ -167,7 +167,7 @@ So in general, one step per filter is more accurate than one step for the layer,
 
 One step for the whole layer is the cheapest for the chip. A layer's output is a sum of weight × input products. If all the weights share one step and all the inputs share another, both steps come out of the sum: the chip adds up products of small whole numbers and multiplies by the two steps once at the end.
 
-A step per filter (per row) is nearly as cheap, because each filter makes its own output channel, and its step comes out of that channel's sum.[^perin] So the usual recipe, recommended in Google's [2018 quantization whitepaper](https://arxiv.org/abs/1806.08342), is one step per filter for the weights and one step for the whole layer for the inputs. The inputs' single step comes back in SmoothQuant, in part 2.
+A step per filter (per row) is nearly as cheap, because each filter makes its own output channel, and its step comes out of that channel's sum.[^perin] So the usual recipe, recommended in Google's [2018 quantization whitepaper](https://arxiv.org/abs/1806.08342), is one step per filter for the weights and one step for the whole layer for the inputs. The inputs' single step comes back in [SmoothQuant](/posts/202612131315-making-room-for-outliers/#smoothquant-move-the-size-from-inputs-to-weights), in [part 2](/posts/202612131315-making-room-for-outliers/#smoothquant-move-the-size-from-inputs-to-weights).
 
 </details>
 
@@ -192,4 +192,4 @@ At 8 bits, with 255 levels, one step for the layer is often good enough, though 
 
 What the figures do and do not show: the weights here are made up, drawn from bell curves with sizes set by hand. Nothing in this series was measured on SmolLM2 or any other model; the numbers from real models are the papers' own, as cited.
 
-Choosing which weights share a step does not change the weights themselves. Part 2 does: before rounding, it scales some channels up and others down, or rotates them, so that the parts that matter most round better.
+Choosing which weights share a step does not change the weights themselves. [Part 2](/posts/202612131315-making-room-for-outliers/) does: before rounding, it scales some channels up and others down, or rotates them, so that the parts that matter most round better.
