@@ -1,0 +1,12 @@
+exclude = '^(pnpm-lock\.yaml|\.vault-synced\.json|public/vault-assets/|src/content/posts/)'
+
+[[repos]]
+repo = "builtin"
+hooks = [
+  { id = "check-added-large-files" },
+  { id = "check-merge-conflict" },
+  { id = "check-yaml" },
+  { id = "check-json" },
+  { id = "end-of-file-fixer" },
+  { id = "trailing-whitespace" },
+]
